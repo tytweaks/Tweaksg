@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortnite Lag Fix: Tweak Checklist</title>
+<style>
+:root{--bg:#0b0b0f;--panel:#15151c;--line:#2a2a35;--text:#f2f2f6;--muted:#9a9aa8;--accent:#ff5a1f;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--blue:#60a5fa}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:1.5rem;margin:4px 0 6px}
+h2{font-size:1.1rem;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;min-height:40px}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;flex:1;min-width:120px;border:1px solid var(--line)}
+.meter>div{height:100%;background:var(--ok);width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.card.done{border-color:#1f6f52}
+.card.warn{border-color:#6b2a2a}
+.head{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.head input{width:22px;height:22px;margin-top:2px;flex:0 0 auto;accent-color:var(--accent)}
+.title{font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:12px}
+.tag{border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--muted)}
+.High{color:var(--ok);border-color:#1f6f52}
+.Medium{color:var(--warn);border-color:#7a5d17}
+.Low{color:var(--muted)}
+.Test{color:var(--warn)}
+.Check{color:var(--blue)}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--muted);font-size:14px}
+ol,ul{margin:6px 0 0 20px;padding:0}
+li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+input.num{width:100%;min-width:70px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+@media (max-width:480px){h1{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>Fortnite Lag Fix: Tweak Checklist</h1>
+<p class="muted">Every step is something you change yourself: in Fortnite, Windows, your mouse or controller, your router, or your console. Nothing here edits game files. No tweak gives 0 ms input or "10x" speed: your display, frame rate, server and network still set most of the delay. Measure before and after, and keep only what helps.</p>
+<p class="note">Menu names change between Fortnite builds. If a setting is not there, skip it.</p>
+
+<div class="bar">
+  <div class="row">
+    <button class="btn on" data-f="all">All</button>
+    <button class="btn" data-f="pc">PC</button>
+    <button class="btn" data-f="console">Console</button>
+    <div class="meter" aria-label="Progress"><div id="bar"></div></div>
+    <span id="count" class="note"></span>
+  </div>
+</div>
+
+<h2>Start here: the 8 that matter most</h2>
+<div id="top"></div>
+
+<div id="sections"></div>
+
+<h2>Skip these: they add lag or risk a ban</h2>
+<div class="card warn">
+<ul>
+  <li>Registry "optimizers", "FPS boosters" and RAM cleaners. They change many system settings at once, are hard to undo, and usually measure no change.</li>
+  <li>Game file edits, injectors, or any tool that hooks into Fortnite. Fortnite's anti-cheat can ban accounts for these.</li>
+  <li>Turning off Core Isolation or other Windows security features. You lose protection for a gain that is usually small.</li>
+  <li>HPET, dynamic tick and timer-resolution hacks sold as free FPS. On modern Windows they are often measured as no change. Test only with a restore point and before/after numbers.</li>
+  <li>Overclocking mouse or keyboard polling beyond what the device supports, or 8000Hz on a CPU-limited PC. That causes dropouts and stutter.</li>
+  <li>Any claim of 0 ms input, "10x" speed or an exact FPS gain on your setup. Hardware, display, server and network add delay you cannot remove.</li>
+  <li>Paid optimizer products or premium keys. None of the steps above need one.</li>
+</ul>
+</div>
+
+<h2>Measure before and after</h2>
+<p class="note">Play the same fight spot twice: once before you change things and once after. Type the numbers in. Keep a change only if the numbers you care about move the right way.</p>
+<table>
+<thead><tr><th>Number</th><th>Before</th><th>After</th><th>Change</th></tr></thead>
+<tbody id="measure"></tbody>
+</table>
+
+<div class="row" style="margin-top:14px">
+  <button class="btn" id="copy">Copy my checklist</button>
+  <button class="btn" id="reset">Clear all checks</button>
+  <span id="status" class="note"></span>
+</div>
+<p class="note">Checks and measurements are kept in this browser if storage is allowed. Clearing checks does not change any of your settings.</p>
+</main>
+
+<script>
+const TWEAKS = [
+{id:"render",sec:"video",pl:["pc"],top:1,impact:"High",risk:"Safe",title:"Rendering Mode: Performance",what:"Uses the cheaper renderer, so each frame costs less GPU and CPU time. Usually the biggest single gain on PC.",steps:["Settings > Video > Rendering Mode: Performance (some builds call it Performance Mode).","If your build has no such option, skip this one.","Restart Fortnite and compare FPS in the same fight spot."],back:"Set Rendering Mode back to Quality and compare."},
+{id:"fpscap",sec:"video",pl:["pc"],top:1,impact:"High",risk:"Safe",title:"Frame Rate Limit at a number you hold in fights",what:"A cap you hold through every fight keeps frame times even. FPS that jumps between 120 and 200 feels worse when you aim.",steps:["Settings > Video > Frame Rate Limit.","Pick the highest number your PC holds through a real fight: usually your monitor refresh or a little under it.","Judge the cap in a fight with the FPS counter on, not in the menu."],back:"Set the cap back to its old value."},
+{id:"vsync",sec:"video",pl:["pc"],top:1,impact:"High",risk:"Safe",title:"V-Sync Off (use G-Sync or FreeSync with a cap)",what:"V-Sync holds finished frames until the display is ready, which adds queue delay.",steps:["Settings > Video > V-Sync: Off.","If you have G-Sync or FreeSync, turn it on in your GPU app and monitor settings, and keep your frame cap a few FPS under max refresh.","If you see tearing without VRR, lower the cap instead of turning V-Sync back on."],back:"Turn V-Sync back on."},
+{id:"reflex",sec:"video",pl:["pc"],top:1,impact:"High",risk:"Test",title:"NVIDIA Reflex Low Latency: On or On+Boost",what:"Reflex trims the render queue between your input and the frame. It only appears on NVIDIA GPUs.",steps:["Settings > Video > NVIDIA Reflex Low Latency: On, or On+Boost if your GPU holds FPS well with it.","Do not also force driver Low Latency Ultra. Pick one, test it, keep the one that feels better.","If the option is missing, your GPU or driver does not support it. Skip."],back:"Set Reflex to Off."},
+{id:"shadows",sec:"video",pl:["pc","console"],top:1,impact:"High",risk:"Safe",title:"Shadows Low",what:"Shadows are one of the most expensive settings. Low keeps frames steady. Off costs some spotting, so test it.",steps:["Settings > Video > Shadows: Low.","Try Off only if you can still spot players clearly in a test fight."],back:"Set Shadows back to your old value."},
+{id:"postfx",sec:"video",pl:["pc"],impact:"Medium",risk:"Safe",title:"Post Processing and Effects Low",what:"Post-processing and effects add GPU work on every frame and can clutter the screen during fights.",steps:["Set any setting named Post Processing to Low.","Set any setting named Effects to Low."],back:"Set both back to your old values."},
+{id:"viewdist",sec:"video",pl:["pc","console"],impact:"Medium",risk:"Safe",title:"View Distance: Far, or Medium if FPS is low",what:"Draw distance costs GPU time. Keep it far enough to see players at range. Go one step lower only if FPS dips.",steps:["Settings > Video > View Distance: Far (or Medium if FPS is low).","Check you can still see a player at mid range in a test fight."],back:"Set View Distance back to your old value."},
+{id:"textures",sec:"video",pl:["pc"],impact:"Low",risk:"Safe",title:"Textures: High if VRAM allows, Medium if it runs out",what:"Texture quality mostly uses video memory. It only costs FPS when memory runs out, which shows up as stutter.",steps:["Settings > Video > Textures: High.","If GPU memory is full and you get stutter, drop to Medium."],back:"Set Textures back to High."},
+{id:"aa",sec:"video",pl:["pc"],impact:"Medium",risk:"Test",title:"Anti-Aliasing Low or Medium; upscaler only if GPU-bound",what:"Heavy anti-aliasing costs GPU time. Upscalers like DLSS or FSR can raise FPS but soften far targets.",steps:["Settings > Video > Anti-Aliasing: Low or Medium.","If the GPU sits at 98-100% in fights, try an upscaler on Quality, then Performance. Stop before far players blur."],back:"Set Anti-Aliasing and the upscaler back to your old values."},
+{id:"res",sec:"video",pl:["pc"],impact:"Medium",risk:"Test",title:"Resolution: native monitor; lower 3D resolution only as a last FPS step",what:"Rendering more pixels than your monitor shows costs GPU time. Lowering render scale is a real FPS lever, but it softens the image.",steps:["Use your monitor's native resolution.","If the game has a 3D Resolution slider, keep it at 100 while your GPU has headroom.","If you are GPU-bound in fights, lower it in small steps and stop before targets blur."],back:"Set the slider back to 100."},
+{id:"motion",sec:"video",pl:["pc","console"],impact:"Medium",risk:"Safe",title:"Motion Blur Off",what:"Motion blur smears the picture on fast turns, which hides targets when you need them.",steps:["Settings > Video > Motion Blur: Off."],back:"Turn Motion Blur back on."},
+{id:"fps_show",sec:"video",pl:["pc","console"],impact:"Low",risk:"Safe",title:"Turn on the FPS counter and ping or packet-loss display",what:"You cannot fix what you cannot see. These numbers are what the Measure section needs.",steps:["Settings > Video (or Display): turn on the FPS counter.","Turn on ping and packet-loss display if your build shows it."],back:"Turn them off if the screen feels too busy."},
+{id:"fullscreen",sec:"video",pl:["pc"],impact:"Medium",risk:"Test",title:"Display Mode: test Fullscreen against Windowed Fullscreen",what:"Fullscreen and windowed modes reach the screen by different paths. Neither is always faster, so measure.",steps:["Settings > Video > Display Mode: try Fullscreen, then Windowed Fullscreen.","Play the same fight spot in each. Keep the one with flatter frame times and steadier aim."],back:"Set Display Mode back to the one you used before."},
+{id:"gamemode",sec:"windows",pl:["pc"],top:1,impact:"High",risk:"Safe",title:"Windows Game Mode On, background recording Off",what:"Game Mode gives the game more CPU and GPU time. Background recording costs frame time every second it runs.",steps:["Settings > Gaming > Game Mode: On.","Settings > Gaming > Captures: turn off background recording.","Win+G: turn off the Game Bar if you never use it."],back:"Turn recording back on if you use it for clips."},
+{id:"power",sec:"windows",pl:["pc"],impact:"Medium",risk:"Safe",title:"Power mode: Best performance (plugged in)",what:"On a balanced plan the CPU and GPU ramp up more slowly, which shows as frame-time dips when a fight starts.",steps:["Settings > System > Power > Power mode: Best performance (or Ultimate Performance if listed).","To add Ultimate Performance, run this in an admin Command Prompt: powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61","Laptops: plug in and watch temperatures, since performance plans run hotter."],back:"Set Power mode back to Balanced."},
+{id:"hags",sec:"windows",pl:["pc"],impact:"Low",risk:"Test",title:"Hardware-accelerated GPU scheduling: test both ways",what:"HAGS moves GPU scheduling onto the GPU. It helps some PCs and hurts others, so measure it.",steps:["Settings > System > Display > Graphics > Change default graphics settings.","Toggle Hardware-accelerated GPU scheduling, restart, then play the same fight spot.","Keep the setting with flatter frame times."],back:"Set it back to the state you had."},
+{id:"overlays",sec:"windows",pl:["pc"],top:0,impact:"High",risk:"Safe",title:"Close overlays you do not use: Discord, Steam, NVIDIA, Game Bar",what:"Overlays hook into the game's frame path. Each one you turn off removes that work.",steps:["Discord: User Settings > Game Overlay: off.","Steam: Settings > In-Game > In-game overlay: off.","NVIDIA app: turn off the in-game overlay (Alt+Z).","Game Bar: off (see the Game Mode step)."],back:"Turn back on any overlay you need."},
+{id:"bgapps",sec:"windows",pl:["pc"],impact:"Medium",risk:"Safe",title:"Close browsers, launchers and sync before you queue",what:"Background apps take CPU, RAM and disk time during the match.",steps:["Close browser tabs and any launcher you do not need.","Pause cloud sync (OneDrive, Google Drive, Dropbox).","Task Manager, sorted by CPU: close the top app you do not need."],back:"Reopen what you closed."},
+{id:"startup",sec:"windows",pl:["pc"],impact:"Low",risk:"Safe",title:"Trim startup apps",what:"Startup helpers keep running in the background after every boot.",steps:["Task Manager > Startup apps: disable what you do not need.","Restart, then check the process count."],back:"Enable the startup item again."},
+{id:"driver",sec:"windows",pl:["pc"],impact:"Medium",risk:"Safe",title:"Current stable GPU driver (no random optimizer)",what:"A current stable driver fixes frame-pacing bugs. Driver updates can also reset GPU settings, so check them afterwards.",steps:["Update from NVIDIA, AMD or Intel, or through their app.","Use the stable release. Use beta only for testing.","Re-check Reflex, Low Latency and power settings after the update."],back:"Install the previous driver from the maker's site."},
+{id:"storage",sec:"windows",pl:["pc","console"],impact:"Medium",risk:"Safe",title:"Fortnite on internal SSD or NVMe, with 15% free space",what:"Fortnite streams textures constantly. A slow or nearly full drive causes hitches.",steps:["PC: install Fortnite on an internal SSD or NVMe. Never play ranked from a USB drive.","Keep about 15% of that drive free.","Console: keep Fortnite on internal storage."],back:"Move the install back if the new drive causes problems."},
+{id:"focus",sec:"windows",pl:["pc"],impact:"Low",risk:"Safe",title:"Focus Assist on while playing",what:"Pop-up notifications can steal focus and cause a hitch.",steps:["Settings > System > Notifications > Focus assist: On."],back:"Turn Focus assist off."},
+{id:"updates",sec:"windows",pl:["pc"],impact:"Medium",risk:"Safe",title:"Pause Windows Update and launcher downloads during play",what:"Updates and downloads compete with the game for disk and network.",steps:["Settings > Windows Update > Pause updates.","Epic Games Launcher: pause downloads before you queue."],back:"Resume updates outside play hours."},
+{id:"shader",sec:"windows",pl:["pc","console"],impact:"Low",risk:"Safe",title:"Let shaders settle after a Fortnite update",what:"After a big update the game rebuilds its shader cache, which can stutter for a while. That is temporary.",steps:["After an update, play a practice or creative map first.","Queue ranked once the stutter has stopped."],back:"Nothing to revert."},
+{id:"priority",sec:"windows",pl:["pc"],impact:"Low",risk:"Test",title:"Fortnite process priority: High only if it stays stable",what:"Raising priority can help when background work competes with the game. On a busy system it can hurt audio and input.",steps:["Start Fortnite. In Task Manager > Details, right-click FortniteClient-Win64-Shipping.exe > Set priority > High.","Never choose Realtime.","If audio or input stutters, set it back to Normal."],back:"Set priority back to Normal (it also resets on restart)."},
+{id:"accel",sec:"input",pl:["pc"],impact:"High",risk:"Safe",title:"Mouse acceleration off (Windows and Fortnite)",what:"Acceleration changes how far the pointer moves with speed, so the same flick lands differently each time.",steps:["Windows: Settings > Mouse > Additional mouse settings > Pointer Options: untick Enhance pointer precision.","Fortnite: Settings > Controls > Mouse Acceleration: Off, if listed.","Keep the Windows pointer speed at the middle (6/11)."],back:"Turn acceleration back on. Aim feel changes, so expect a few days to readjust."},
+{id:"polling",sec:"input",pl:["pc"],impact:"Medium",risk:"Test",title:"Mouse polling 1000Hz (1 ms report)",what:"Report interval = 1000 divided by Hz: 125Hz is 8 ms, 500Hz is 2 ms, 1000Hz is 1 ms. Going higher only helps if your FPS holds steady.",steps:["Set polling in your mouse software (Logitech G HUB, Razer Synapse, etc.).","Play one fight at 1000Hz. Try 2000Hz or higher only if frame times stay flat.","Step back if you see stutter or dropouts."],back:"Set polling back to the old rate."},
+{id:"dpi",sec:"input",pl:["pc","console"],impact:"Medium",risk:"Safe",title:"One DPI and one in-game sensitivity, written down",what:"Changing DPI and sensitivity together hides which one helped. Pick one set and keep it for a week.",steps:["Write down your DPI, in-game sensitivity and ADS sensitivity.","Change one value at a time, and play a few matches before you judge it."],back:"Return to the numbers you wrote down."},
+{id:"mouse_wire",sec:"input",pl:["pc"],impact:"Medium",risk:"Safe",title:"Mouse wired, or wireless receiver close to the pad",what:"A wireless receiver adds a link that can jitter, and a receiver on a hub or behind USB 3 storage can drop reports. Wired removes both problems.",steps:["Plug the mouse straight into a rear motherboard USB port, not a hub.","Wireless: use a short USB extender, in line of sight, away from USB 3 drives.","Charge the mouse fully before ranked."],back:"Reconnect the way you had it."},
+{id:"kb",sec:"input",pl:["pc"],impact:"Medium",risk:"Safe",title:"Keyboard wired to a rear port; Bluetooth off while wired",what:"A wired keyboard avoids wireless jitter, and a direct port avoids hub delay.",steps:["Plug the keyboard into a rear motherboard port, not a hub.","If the keyboard also has Bluetooth, turn Bluetooth off while it is wired."],back:"Reconnect the way you had it."},
+{id:"filter",sec:"input",pl:["pc"],impact:"Low",risk:"Safe",title:"Filter Keys and Sticky Keys off",what:"Accessibility key filters can swallow fast repeated presses.",steps:["Settings > Accessibility > Keyboard: turn off Filter Keys and Sticky Keys."],back:"Turn them back on if you need them."},
+{id:"ctrl_wired",sec:"input",pl:["pc","console"],impact:"High",risk:"Safe",title:"Controller wired with a data cable",what:"Wired removes wireless jitter from every stick and trigger. Many cables are charge-only and will not carry data.",steps:["Use a known data cable, not a charge-only one.","PC: turn Bluetooth off while the pad is wired.","PS5: Settings > Accessories > Controllers > Communication Method: Use USB Cable.","Check it in a controller tester before you queue."],back:"Reconnect wirelessly."},
+{id:"ctrl_vib",sec:"input",pl:["pc","console"],impact:"Low",risk:"Safe",title:"Controller vibration off",what:"Rumble can shake your aim and mask audio cues. This is a clarity choice, not a measured delay cut.",steps:["Turn vibration off in Fortnite's controller settings and in the system or pad settings."],back:"Turn vibration back on."},
+{id:"fw",sec:"input",pl:["pc","console"],impact:"Low",risk:"Safe",title:"Controller and keyboard firmware up to date",what:"Firmware fixes connection and polling bugs. Update while wired, and do not unplug during the update.",steps:["Update through the maker's official app while the device is wired.","Re-test the pad or keyboard after the update."],back:"Firmware is hard to roll back, so update only from the official tool."},
+{id:"eth",sec:"network",pl:["pc","console"],top:1,impact:"High",risk:"Safe",title:"Ethernet cable instead of Wi-Fi",what:"Wi-Fi adds jitter and retries. A wired link is the most reliable ping and packet-loss win in most homes.",steps:["Connect the PC or console to the router with a Cat5e or Cat6 cable.","Confirm a wired connection in the network settings.","Turn Wi-Fi off on that device."],back:"Reconnect to Wi-Fi."},
+{id:"loss",sec:"network",pl:["pc","console"],impact:"Medium",risk:"Check",title:"Find where packet loss starts: your home or your provider",what:"Loss at the router means your local network. Loss only beyond the router points at your provider, and no in-game tweak fixes that.",steps:["While playing, run a continuous ping to your router, then to a public DNS address (PC: ping -t), for about 2 minutes each.","Loss at the router: check the cable, Wi-Fi or router placement.","Loss only beyond the router: contact your provider."],back:"Nothing to revert."},
+{id:"region",sec:"network",pl:["pc","console"],impact:"Medium",risk:"Test",title:"Pick the closest matchmaking region",what:"Distance sets a floor on ping that no tweak can remove. Choose the nearest region that stays stable.",steps:["Check Fortnite's region settings if your build shows them.","Compare ping over a few matches and keep the nearest stable option."],back:"Set the region back to automatic."},
+{id:"uploads",sec:"network",pl:["pc","console"],impact:"Medium",risk:"Safe",title:"Pause uploads, backups and streams during matches",what:"Upload saturation spikes ping far more than downloads do.",steps:["Pause cloud backup and any game or video upload.","Ask others on the network to pause big downloads.","If your router supports QoS, give the game device top priority."],back:"Resume uploads after the session."},
+{id:"vpn",sec:"network",pl:["pc","console"],impact:"Medium",risk:"Safe",title:"No VPN while playing",what:"A VPN sends your traffic on a longer route, which usually adds ping.",steps:["Turn the VPN off before you queue."],back:"Turn it back on for normal browsing."},
+{id:"dns",sec:"network",pl:["pc","console"],impact:"Low",risk:"Test",title:"DNS: leave automatic unless a test says it is slower",what:"DNS only affects name lookups, not in-match ping. Change it only if a benchmark shows your current resolver is slow.",steps:["Run a DNS benchmark in a network tool.","Change DNS only if another resolver measures clearly faster."],back:"Set DNS back to automatic."},
+{id:"c120",sec:"console",pl:["console"],top:1,impact:"High",risk:"Safe",title:"120Hz output and high-refresh mode",what:"The console output and the game both need 120Hz. Otherwise the TV shows 60Hz frames.",steps:["PS5: Settings > Screen and Video > Video Output, then enable 120Hz Output if your TV supports it. Xbox: Settings > General > TV & display options > Video modes, then allow 120Hz. Menu names can shift between system updates.","In Fortnite, choose Performance Mode or a 120 FPS option if your build offers it.","Check the TV info shows 120Hz."],back:"Set the output back to 60Hz."},
+{id:"allm",sec:"console",pl:["console"],impact:"High",risk:"Safe",title:"Auto Low Latency Mode (ALLM) and TV Game Mode on",what:"ALLM makes the TV switch to its low-delay path. Game Mode also turns off motion smoothing.",steps:["Console: turn on ALLM in the HDMI or display settings where it is offered.","TV: Game Mode on, motion smoothing off, noise reduction off.","Check the TV shows low latency engaged."],back:"Turn Game Mode off on the TV."},
+{id:"cap",sec:"console",pl:["console"],impact:"Medium",risk:"Safe",title:"Capture and clips off or lowest",what:"Background recording costs frame time during the match.",steps:["PS5: Capture & Broadcast > Recording: off or lowest; auto-upload off.","Xbox: Capture & Share: turn off background capture or use the lowest setting."],back:"Turn capture back on if you need clips."},
+{id:"queue",sec:"console",pl:["console"],impact:"Medium",risk:"Safe",title:"Empty the download queue before ranked",what:"Queued updates start in the middle of matches and use bandwidth and disk.",steps:["Empty the download queue before you queue for a match.","Schedule updates outside play hours."],back:"Nothing to revert."},
+{id:"xbox_quit",sec:"console",pl:["console"],impact:"Low",risk:"Safe",title:"Xbox: fully quit Fortnite before ranked",what:"Quick Resume can bring back a stale session that hitches the match.",steps:["Quit the game fully from the Xbox home screen instead of resuming it."],back:"Use Quick Resume again if you prefer it."},
+{id:"restart",sec:"console",pl:["console"],impact:"Low",risk:"Safe",title:"Full restart weekly, not just rest mode",what:"A full restart clears cached state that rest or instant-on keeps.",steps:["Shut the console down fully once a week."],back:"Nothing to revert."},
+{id:"c_dnd",sec:"console",pl:["console"],impact:"Low",risk:"Safe",title:"Notifications and pop-ups off while playing",what:"Banners can pull focus and hitch the match.",steps:["Turn on Do Not Disturb or silence notifications before you queue."],back:"Turn it off."},
+{id:"vent",sec:"console",pl:["console","pc"],impact:"Low",risk:"Safe",title:"Ventilation: keep vents clear and give airflow",what:"Heat makes clocks drop late in long sessions, which shows as frame-time dips.",steps:["Keep the vents clear and the unit on an open shelf.","Clean dust from the vents every few months."],back:"Nothing to revert."}
+];
+
+const SECTIONS = {
+  video: "Video and graphics (Fortnite settings)",
+  windows: "Windows and PC system",
+  input: "Mouse, keyboard and controller",
+  network: "Network",
+  console: "Console (PS5 / Xbox)"
+};
+const TOP = ["render","fpscap","vsync","gamemode","overlays","accel","eth","c120","allm","ctrl_wired"];
+const KEY = "fnLagFix.v1";
+const state = {checked: {}, measure: {}, filter: "all"};
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && typeof s==="object"){ state.checked = s.checked||{}; state.measure = s.measure||{}; } }
+  }catch(_){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({checked: state.checked, measure: state.measure})); }catch(_){}
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function visible(t){ return state.filter === "all" || t.pl.includes(state.filter); }
+
+function card(t){
+  const done = !!state.checked[t.id];
+  return `<div class="card${done?" done":""}" data-id="${t.id}">
+    <label class="head">
+      <input type="checkbox" ${done?"checked":""} aria-label="Done: ${esc(t.title)}">
+      <span>
+        <span class="title">${esc(t.title)}</span>
+        <div class="note" style="margin-top:3px">${esc(t.what)}</div>
+        <div class="tags">
+          <span class="tag ${t.impact}">Impact: ${t.impact}</span>
+          <span class="tag ${t.risk}">${t.risk==="Safe"?"Safe":t.risk==="Test"?"Test it yourself":"Check first"}</span>
+          <span class="tag">${t.pl.map(p => p==="pc"?"PC":"Console").join(" + ")}</span>
+        </div>
+      </span>
+    </label>
+    <details>
+      <summary>Steps and how to undo</summary>
+      <ol>${t.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      <p class="note"><b>Undo:</b> ${esc(t.back)}</p>
+    </details>
+  </div>`;
+}
+
+function renderSections(){
+  const wrap = document.getElementById("sections");
+  const top = document.getElementById("top");
+  const byId = Object.fromEntries(TWEAKS.map(t => [t.id, t]));
+  top.innerHTML = TOP.map(id => byId[id]).filter(Boolean).filter(visible).map(card).join("")
+    || '<p class="note">Nothing in this filter. Choose All.</p>';
+  let html = "";
+  for(const key of Object.keys(SECTIONS)){
+    const items = TWEAKS.filter(t => t.sec === key && visible(t));
+    if(!items.length) continue;
+    html += `<h2>${esc(SECTIONS[key])}</h2>` + items.map(card).join("");
+  }
+  wrap.innerHTML = html;
+  updateProgress();
+}
+
+function updateProgress(){
+  const shown = TWEAKS.filter(visible);
+  const done = shown.filter(t => state.checked[t.id]).length;
+  const pct = shown.length ? Math.round(done / shown.length * 100) : 0;
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("count").textContent = `${done} of ${shown.length} done`;
+}
+
+// Event delegation: one listener for all cards, no per-card handlers.
+document.addEventListener("change", e => {
+  const box = e.target;
+  if(!(box instanceof HTMLInputElement) || box.type !== "checkbox") return;
+  const card = box.closest("[data-id]");
+  if(!card) return;
+  const id = card.dataset.id;
+  state.checked[id] = box.checked;
+  save();
+  document.querySelectorAll(`[data-id="${id}"] input[type=checkbox]`).forEach(c => { c.checked = box.checked; });
+  document.querySelectorAll(`[data-id="${id}"]`).forEach(c => c.classList.toggle("done", box.checked));
+  updateProgress();
+});
+
+document.querySelectorAll("[data-f]").forEach(btn => btn.addEventListener("click", () => {
+  state.filter = btn.dataset.f;
+  document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b === btn));
+  renderSections();
+}));
+
+const MEASURES = [
+  ["FPS in a fight (avg)", "fps_avg"],
+  ["FPS in a fight (lowest)", "fps_low"],
+  ["Ping (ms)", "ping"],
+  ["Packet loss (%)", "loss"],
+  ["Jitter (ms)", "jitter"],
+  ["Input feel (1 to 5)", "feel"]
+];
+function renderMeasure(){
+  document.getElementById("measure").innerHTML = MEASURES.map(([label, k]) => {
+    const m = state.measure[k] || {};
+    const diff = (m.b !== "" && m.a !== "" && !isNaN(parseFloat(m.b)) && !isNaN(parseFloat(m.a)))
+      ? (parseFloat(m.a) - parseFloat(m.b)).toFixed(1) : "";
+    return `<tr>
+      <td>${esc(label)}</td>
+      <td><input class="num" inputmode="decimal" data-k="${k}" data-s="b" value="${esc(m.b||"")}" aria-label="${esc(label)} before"></td>
+      <td><input class="num" inputmode="decimal" data-k="${k}" data-s="a" value="${esc(m.a||"")}" aria-label="${esc(label)} after"></td>
+      <td class="note">${diff === "" ? "" : (diff > 0 ? "+" : "") + diff}</td>
+    </tr>`;
+  }).join("");
+}
+document.getElementById("measure").addEventListener("input", e => {
+  const el = e.target;
+  if(!el.dataset.k) return;
+  const m = state.measure[el.dataset.k] || (state.measure[el.dataset.k] = {b:"", a:""});
+  m[el.dataset.s] = el.value.trim();
+  save();
+  const row = el.closest("tr");
+  const b = parseFloat(m.b), a = parseFloat(m.a);
+  row.lastElementChild.textContent = (!isNaN(a) && !isNaN(b)) ? ((a - b) > 0 ? "+" : "") + (a - b).toFixed(1) : "";
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  const done = TWEAKS.filter(t => state.checked[t.id]).map(t => "- " + t.title);
+  const text = done.length ? "My Fortnite checklist:\n" + done.join("\n") : "No items checked yet.";
+  const status = document.getElementById("status");
+  try{
+    await navigator.clipboard.writeText(text);
+    status.textContent = `Copied ${done.length} item(s).`;
+  }catch(_){
+    status.textContent = "Copy is blocked here. Select the checked items by hand.";
+  }
+});
+document.getElementById("reset").addEventListener("click", () => {
+  state.checked = {};
+  save();
+  renderSections();
+  document.getElementById("status").textContent = "Checks cleared. Your in-game and system settings were not changed.";
+});
+
+load();
+renderMeasure();
+renderSections();
+</script>
+</body>
+</html>
